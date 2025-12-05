@@ -1,0 +1,1931 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>SmartAttend – Realtime Location Attendance</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <style>
+    /* Basic reset */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+        sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Background */
+    .bg-gradient {
+      background: radial-gradient(circle at top left, #38bdf8 0, transparent 50%),
+        radial-gradient(circle at bottom right, #22c55e 0, transparent 50%),
+        #020617;
+      color: #f9fafb;
+    }
+
+    /* Navbar */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.8rem 1.5rem;
+      background: rgba(15, 23, 42, 0.9);
+      backdrop-filter: blur(8px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .logo {
+      font-weight: 700;
+      letter-spacing: 0.05em;
+    }
+
+    .navbar nav a {
+      color: #e5e7eb;
+      text-decoration: none;
+      margin-left: 1rem;
+      font-size: 0.95rem;
+      padding: 0.3rem 0.6rem;
+      border-radius: 999px;
+    }
+
+    .navbar nav a.active,
+    .navbar nav a:hover {
+      background: rgba(56, 189, 248, 0.2);
+    }
+
+    /* Main container with multiple sections */
+    .main-container {
+      flex: 1;
+      padding: 1.5rem;
+    }
+
+    .section-page {
+      display: none;
+    }
+
+    .section-page.active-page {
+      display: block;
+    }
+
+    /* Generic hero wrapper */
+    .hero {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ====== HOME PAGE ENHANCED STYLES ====== */
+    .home-container {
+      max-width: 900px;
+      margin: 0 auto;
+      text-align: center;
+      padding: 2rem 1rem;
+    }
+    .home-title {
+      font-size: clamp(2rem, 4vw, 2.6rem);
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+    .home-subtitle {
+      color: #cbd5e1;
+      margin-bottom: 1.5rem;
+      font-size: 1.05rem;
+    }
+    .home-buttons {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      flex-wrap: wrap;
+    }
+    .system-features {
+      display: grid;
+      gap: 1rem;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      margin-top: 1rem;
+    }
+    .feature-item {
+      background: rgba(15, 23, 42, 0.9);
+      padding: 1rem;
+      border-radius: 0.8rem;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+      text-align: left;
+      font-size: 0.9rem;
+    }
+    .feature-item h3 {
+      margin-bottom: 0.3rem;
+      font-size: 1rem;
+    }
+    .home-stat-card {
+      margin-top: 2rem;
+      background: rgba(15, 23, 42, 0.95);
+      padding: 1rem;
+      border-radius: 0.8rem;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      width: 100%;
+      font-size: 0.9rem;
+      text-align: left;
+    }
+
+    /* Centered card (login/register) */
+    .center-wrapper {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.2rem;
+    }
+
+    .card {
+      background: rgba(15, 23, 42, 0.95);
+      padding: 1.5rem;
+      border-radius: 1rem;
+      width: 100%;
+      max-width: 420px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.4);
+    }
+
+    .card h2,
+    .card h3,
+    .card h4 {
+      margin-bottom: 0.5rem;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .muted {
+      color: #9ca3af;
+      font-size: 0.9rem;
+      margin-bottom: 0.8rem;
+    }
+
+    .muted.small {
+      font-size: 0.8rem;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-block;
+      padding: 0.6rem 1.2rem;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      font-size: 0.95rem;
+      cursor: pointer;
+      text-decoration: none;
+      text-align: center;
+    }
+
+    .btn.primary {
+      background: #38bdf8;
+      color: #0f172a;
+      font-weight: 600;
+    }
+
+    .btn.primary:hover {
+      opacity: 0.9;
+    }
+
+    .btn.outline {
+      background: transparent;
+      border-color: #38bdf8;
+      color: #e5e7eb;
+    }
+
+    .btn.small {
+      padding: 0.35rem 0.8rem;
+      font-size: 0.8rem;
+    }
+
+    .btn.full-width {
+      width: 100%;
+    }
+
+    /* Forms */
+    .form {
+      display: flex;
+      flex-direction: column;
+      gap: 0.7rem;
+      margin-top: 0.8rem;
+    }
+
+    label {
+      font-size: 0.85rem;
+    }
+
+    input,
+    select {
+      padding: 0.45rem 0.6rem;
+      border-radius: 0.5rem;
+      border: 1px solid #4b5563;
+      background: #020617;
+      color: #f9fafb;
+      font-size: 0.9rem;
+    }
+
+    input::placeholder {
+      color: #6b7280;
+    }
+
+    /* Demo box */
+    .demo-box {
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 0.7rem;
+      padding: 0.7rem;
+      border: 1px dashed #38bdf8;
+      font-size: 0.8rem;
+      margin-bottom: 0.5rem;
+    }
+
+    .demo-box ul {
+      margin-left: 1rem;
+    }
+
+    /* Attendance page layout */
+    .page-content {
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 2rem 1.2rem;
+    }
+
+    .page-content .card {
+      max-width: 900px;
+    }
+
+    /* Tables */
+    .table-wrapper {
+      margin-top: 0.8rem;
+      max-height: 280px;
+      overflow: auto;
+      border-radius: 0.6rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.8rem;
+    }
+
+    th,
+    td {
+      padding: 0.45rem 0.5rem;
+      border-bottom: 1px solid #1f2937;
+      vertical-align: middle;
+    }
+
+    th {
+      text-align: left;
+      background: #020617;
+      position: sticky;
+      top: 0;
+    }
+
+    tr:nth-child(even) {
+      background: rgba(15, 23, 42, 0.85);
+    }
+
+    /* Messages */
+    .error {
+      color: #fca5a5;
+      font-size: 0.85rem;
+      margin-top: 0.3rem;
+    }
+
+    .success {
+      color: #bbf7d0;
+      font-size: 0.85rem;
+      margin-top: 0.3rem;
+    }
+
+    .status {
+      margin-top: 0.6rem;
+      font-size: 0.9rem;
+    }
+
+    /* Sections */
+    .section {
+      margin-top: 1rem;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    /* Footer */
+    .footer {
+      text-align: center;
+      font-size: 0.8rem;
+      padding: 0.7rem 1rem;
+      background: rgba(15, 23, 42, 0.95);
+      color: #9ca3af;
+    }
+
+    /* ---- DASHBOARD STATS ---- */
+    .dashboard-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+      gap: 0.8rem;
+      margin: 0.8rem 0 1.2rem;
+    }
+
+    .stat-card {
+      background: rgba(15, 23, 42, 0.95);
+      border-radius: 0.9rem;
+      padding: 0.8rem;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    .stat-label {
+      font-size: 0.8rem;
+      color: #9ca3af;
+    }
+
+    .stat-value {
+      font-size: 1.2rem;
+      font-weight: 600;
+      margin-top: 0.2rem;
+    }
+
+    /* ---- MINI CALENDAR ---- */
+    .calendar-card {
+      margin-top: 0.4rem;
+      background: rgba(15, 23, 42, 0.95);
+      border-radius: 0.9rem;
+      padding: 0.8rem;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+    }
+
+    .calendar-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+      font-size: 0.9rem;
+    }
+
+    .calendar-grid {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 0.25rem;
+      font-size: 0.75rem;
+    }
+
+    .calendar-cell {
+      text-align: center;
+      padding: 0.25rem 0;
+      border-radius: 0.4rem;
+      background: rgba(15, 23, 42, 0.8);
+    }
+
+    .calendar-cell.header {
+      font-weight: 600;
+      color: #9ca3af;
+      background: transparent;
+    }
+
+    .calendar-cell.present {
+      background: rgba(34, 197, 94, 0.2);
+      border: 1px solid rgba(34, 197, 94, 0.7);
+    }
+
+    .calendar-cell.today {
+      border: 1px solid rgba(56, 189, 248, 0.9);
+    }
+
+    /* ---- REALTIME LOCATION CARD ---- */
+    .location-card {
+      margin-top: 0.8rem;
+      background: rgba(15, 23, 42, 0.95);
+      border-radius: 0.9rem;
+      padding: 0.8rem;
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      font-size: 0.85rem;
+    }
+
+    .location-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 0.4rem;
+      margin-top: 0.4rem;
+    }
+
+    .location-grid div {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.3rem;
+    }
+
+    .location-label {
+      color: #9ca3af;
+    }
+
+    .map-link {
+      margin-top: 0.5rem;
+      display: inline-block;
+      font-size: 0.8rem;
+      color: #38bdf8;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    /* Teacher filters */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+      align-items: center;
+    }
+
+    .filter-row input {
+      max-width: 180px;
+    }
+
+    .small-title {
+      font-size: 0.9rem;
+      margin-top: 1rem;
+      margin-bottom: 0.3rem;
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.45rem;
+      border-radius: 999px;
+      font-size: 0.7rem;
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+    .badge-present {
+      background: rgba(34, 197, 94, 0.15);
+      border: 1px solid rgba(34, 197, 94, 0.9);
+      color: #bbf7d0;
+    }
+    .badge-absent {
+      background: rgba(248, 113, 113, 0.15);
+      border: 1px solid rgba(248, 113, 113, 0.9);
+      color: #fecaca;
+    }
+    .badge-on-time {
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.9);
+      color: #bae6fd;
+    }
+    .badge-late {
+      background: rgba(250, 204, 21, 0.15);
+      border: 1px solid rgba(250, 204, 21, 0.9);
+      color: #fef3c7;
+    }
+
+    /* Student profile card */
+    .profile-card {
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      margin-bottom: 1rem;
+      padding: 0.7rem;
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 0.8rem;
+      border: 1px solid rgba(148, 163, 184, 0.4);
+    }
+
+    .profile-avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #38bdf8, #22c55e);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: #0f172a;
+      flex-shrink: 0;
+    }
+
+    .profile-info {
+      font-size: 0.8rem;
+      line-height: 1.3;
+    }
+
+    .profile-info strong {
+      font-size: 0.9rem;
+    }
+
+    /* Mobile tweaks */
+    @media (max-width: 800px) {
+      .navbar {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.4rem;
+      }
+
+      .navbar nav a {
+        margin-left: 0;
+        margin-right: 0.4rem;
+      }
+
+      .page-content .card {
+        max-width: 100%;
+        padding: 1.2rem;
+      }
+
+      .features {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body class="bg-gradient">
+  <header class="navbar">
+    <div class="logo">SmartAttend</div>
+    <nav>
+      <a href="#" data-nav="home" class="active">Home</a>
+      <a href="#" data-nav="login">Login</a>
+      <a href="#" data-nav="register">Register</a>
+      <a href="#" data-nav="attendance">Attendance</a>
+    </nav>
+  </header>
+
+  <main class="main-container">
+
+    <!-- ======= ENHANCED HOME SECTION ======= -->
+    <section id="homeSection" class="section-page active-page">
+      <div class="hero">
+        <div class="home-container">
+          <h1 class="home-title">SmartAttend – Smart Realtime Attendance System</h1>
+          <p class="home-subtitle">
+            Location-Verified · Mobile-Friendly · Teacher Controlled · Student Friendly
+          </p>
+
+          <div class="home-buttons">
+            <a href="#" data-nav="login" class="btn primary">Student / Teacher Login</a>
+            <a href="#" data-nav="register" class="btn outline">New User Registration</a>
+          </div>
+
+          <div class="system-features">
+            <div class="feature-item">
+              <h3>📍 Realtime Location</h3>
+              <p>Attendance is marked only when the student device is inside the campus radius.</p>
+            </div>
+            <div class="feature-item">
+              <h3>🧑‍🎓 Student Dashboard</h3>
+              <p>Profile, attendance history, realtime GPS, calendar view, and attendance percentage.</p>
+            </div>
+            <div class="feature-item">
+              <h3>👩‍🏫 Teacher Panel</h3>
+              <p>View Present / Absent list, student summary, apply date & student filters, export CSV.</p>
+            </div>
+            <div class="feature-item">
+              <h3>📊 Analytics & Percentage</h3>
+              <p>Automatically calculates total present days and attendance percentage per student.</p>
+            </div>
+            <div class="feature-item">
+              <h3>🕒 On-time vs Late</h3>
+              <p>Marks students as On-Time or Late based on 09:15 AM threshold using system time.</p>
+            </div>
+            <div class="feature-item">
+              <h3>📱 Mobile Friendly Design</h3>
+              <p>Fully responsive layout suitable for phones, tablets, and desktop usage.</p>
+            </div>
+          </div>
+
+          <div class="home-stat-card">
+            <h3>System Overview (Demo)</h3>
+            <p>🌐 Total Registered Students: <strong>42+</strong></p>
+            <p>🗓 Daily Attendance Records (LocalStorage based): <strong>Auto Growing</strong></p>
+            <p>📍 Location Verification Radius: <strong>~700 meters around campus</strong></p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOGIN SECTION -->
+    <section id="loginSection" class="section-page">
+      <div class="center-wrapper">
+        <div class="card">
+          <h2>Login</h2>
+          <p class="muted">
+            Login is required to access location tracking and attendance panel.
+          </p>
+
+          <div class="demo-box">
+            <strong>Default Demo Users (created automatically):</strong>
+            <ul>
+              <li>Student → ID: <code>stu001</code>, Password: <code>1234</code></li>
+              <li>Teacher → ID: <code>admin</code>, Password: <code>admin123</code></li>
+            </ul>
+          </div>
+
+          <form id="loginForm" class="form">
+            <label for="loginRole">Login as</label>
+            <select id="loginRole" required>
+              <option value="student">Student</option>
+              <option value="teacher">Teacher</option>
+            </select>
+
+            <label for="loginUserId">User ID / Roll No</label>
+            <input
+              type="text"
+              id="loginUserId"
+              placeholder="Enter your ID"
+              required
+            />
+
+            <label for="loginPassword">Password</label>
+            <input
+              type="password"
+              id="loginPassword"
+              placeholder="Enter your password"
+              required
+            />
+
+            <button type="submit" class="btn primary full-width">Login</button>
+            <p id="loginError" class="error"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- REGISTER SECTION -->
+    <section id="registerSection" class="section-page">
+      <div class="center-wrapper">
+        <div class="card">
+          <h2>Register</h2>
+          <p class="muted">
+            Create a new Student or Teacher account. These details are stored
+            in your browser (localStorage).
+          </p>
+
+          <form id="registerForm" class="form">
+            <label for="regRole">Register as</label>
+            <select id="regRole" required>
+              <option value="student">Student</option>
+              <option value="teacher">Teacher</option>
+            </select>
+
+            <label for="regName">Full Name</label>
+            <input
+              type="text"
+              id="regName"
+              placeholder="Enter your name"
+              required
+            />
+
+            <label for="regUserId">User ID / Roll No</label>
+            <input
+              type="text"
+              id="regUserId"
+              placeholder="Choose a unique ID"
+              required
+            />
+
+            <label for="regDept">Department</label>
+            <input
+              type="text"
+              id="regDept"
+              placeholder="e.g., CSE, ECE, IT"
+              required
+            />
+
+            <label for="regYear">Year / Section</label>
+            <input
+              type="text"
+              id="regYear"
+              placeholder="e.g., III - A"
+              required
+            />
+
+            <label for="regPhone">Phone Number</label>
+            <input
+              type="tel"
+              id="regPhone"
+              placeholder="Enter your phone number"
+              required
+            />
+
+            <label for="regPlace">Location / Address</label>
+            <input
+              type="text"
+              id="regPlace"
+              placeholder="Enter your place (e.g., Salem, Tamil Nadu)"
+              required
+            />
+
+            <label for="regPassword">Password</label>
+            <input
+              type="password"
+              id="regPassword"
+              placeholder="Enter password"
+              required
+            />
+
+            <label for="regConfirm">Confirm Password</label>
+            <input
+              type="password"
+              id="regConfirm"
+              placeholder="Re-enter password"
+              required
+            />
+
+            <button type="submit" class="btn primary full-width">
+              Register
+            </button>
+            <p id="registerMessage" class="success"></p>
+            <p id="registerError" class="error"></p>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <!-- ATTENDANCE / DASHBOARD SECTION -->
+    <section id="attendanceSection" class="section-page">
+      <div class="page-content">
+        <div class="card">
+          <div class="card-header">
+            <h2>Attendance Dashboard</h2>
+            <button id="logoutBtn" class="btn small outline">Logout</button>
+          </div>
+          <p id="welcomeText" class="muted"></p>
+
+          <!-- DASHBOARD SUMMARY -->
+          <section class="section">
+            <div class="dashboard-grid">
+              <div class="stat-card">
+                <div class="stat-label">Total Days Present</div>
+                <div class="stat-value" id="statTotalPresent">0</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">Last Marked</div>
+                <div class="stat-value" id="statLastMarked">–</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">Attendance %</div>
+                <div class="stat-value" id="statPercent">0%</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-label">Role</div>
+                <div class="stat-value" id="statRole">–</div>
+              </div>
+            </div>
+          </section>
+
+          <!-- MINI CALENDAR (Student only) -->
+          <section id="calendarSection" class="section hidden">
+            <div class="calendar-card">
+              <div class="calendar-header">
+                <span id="calendarMonthLabel">This Month</span>
+                <span class="muted small">Green = Present</span>
+              </div>
+              <div id="calendarGrid" class="calendar-grid">
+                <!-- Filled by JS -->
+              </div>
+            </div>
+          </section>
+
+          <!-- REALTIME LOCATION (Student only) -->
+          <section id="locationSection" class="section hidden">
+            <div class="location-card">
+              <h4>Your Realtime Location & Contact Info</h4>
+              <p id="locationStatus" class="muted small">
+                Waiting for location permission...
+              </p>
+              <div class="location-grid">
+                <div>
+                  <span class="location-label">Latitude:</span>
+                  <span id="locLat">-</span>
+                </div>
+                <div>
+                  <span class="location-label">Longitude:</span>
+                  <span id="locLng">-</span>
+                </div>
+                <div>
+                  <span class="location-label">Accuracy:</span>
+                  <span id="locAcc">-</span>
+                </div>
+                <div>
+                  <span class="location-label">Registered Phone:</span>
+                  <span id="regPhoneDisplay">-</span>
+                </div>
+                <div>
+                  <span class="location-label">Registered Place:</span>
+                  <span id="regPlaceDisplay">-</span>
+                </div>
+              </div>
+              <a id="mapLink" class="map-link" href="#" target="_blank">
+                📍 Open current location in Google Maps
+              </a>
+            </div>
+          </section>
+
+          <!-- Student View -->
+          <section id="studentSection" class="section hidden">
+            <!-- Profile Card -->
+            <div id="studentProfileCard" class="profile-card hidden">
+              <div id="profileAvatar" class="profile-avatar">S</div>
+              <div class="profile-info">
+                <div><strong id="profileName">Student Name</strong></div>
+                <div>ID: <span id="profileId">-</span></div>
+                <div>Dept: <span id="profileDept">-</span> · Year: <span id="profileYear">-</span></div>
+                <div>Phone: <span id="profilePhone">-</span></div>
+                <div>Place: <span id="profilePlace">-</span></div>
+              </div>
+            </div>
+
+            <h3>Mark Your Attendance</h3>
+            <p class="muted">
+              Select subject/period and tap the button below. Attendance is allowed
+              only once per day per subject and only inside campus.
+            </p>
+
+            <label for="subjectSelect">Subject / Period</label>
+            <select id="subjectSelect">
+              <option value="Maths">Maths</option>
+              <option value="Science">Science</option>
+              <option value="English">English</option>
+              <option value="Computer Science">Computer Science</option>
+              <option value="Electronics">Electronics</option>
+              <option value="Others">Others</option>
+            </select>
+
+            <p class="muted small">
+              ⏰ On-time if before <strong>09:15 AM</strong>, else marked as
+              <strong>Late</strong>.
+            </p>
+
+            <button id="markAttendanceBtn" class="btn primary full-width">
+              Mark Attendance Using Realtime Location
+            </button>
+            <p id="attendanceStatus" class="status"></p>
+
+            <h4>Your Attendance History</h4>
+            <div class="table-wrapper">
+              <table id="studentAttendanceTable">
+                <thead>
+                  <tr>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Subject</th>
+                    <th>Status</th>
+                    <th>Type</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- Filled by JS -->
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- Teacher View -->
+          <section id="teacherSection" class="section hidden">
+            <h3>Attendance Report (All Students)</h3>
+            <p class="muted">
+              You are logged in as Teacher. View all stored attendance records,
+              student-wise summary and daily Present/Absent list.
+            </p>
+
+            <div class="filter-row">
+              <label class="muted small">
+                Filter by Date:
+                <input type="date" id="filterDate" />
+              </label>
+              <label class="muted small">
+                Filter by Student ID:
+                <input type="text" id="filterStudentId" placeholder="e.g. stu001" />
+              </label>
+              <button id="applyFilterBtn" class="btn small outline">Apply</button>
+              <button id="clearFilterBtn" class="btn small outline">Clear</button>
+              <button id="dailyListBtn" class="btn small outline">Daily List</button>
+              <button id="exportCsvBtn" class="btn small primary">Export CSV</button>
+            </div>
+
+            <p class="small-title">Student Attendance Summary (Overall)</p>
+            <div class="table-wrapper">
+              <table id="summaryTable">
+                <thead>
+                  <tr>
+                    <th>Student ID</th>
+                    <th>Name</th>
+                    <th>Dept</th>
+                    <th>Year</th>
+                    <th>Total Present Days</th>
+                    <th>Attendance %</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- Filled by JS -->
+                </tbody>
+              </table>
+            </div>
+
+            <p class="small-title">Daily Present / Absent Summary</p>
+            <div class="table-wrapper">
+              <table id="dailyStatusTable">
+                <thead>
+                  <tr>
+                    <th>Student ID</th>
+                    <th>Name</th>
+                    <th>Phone</th>
+                    <th>Place</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td colspan="5">Select a date and click "Daily List".</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <p class="small-title">Detailed Attendance Records</p>
+            <div class="table-wrapper">
+              <table id="allAttendanceTable">
+                <thead>
+                  <tr>
+                    <th>Student ID</th>
+                    <th>Name</th>
+                    <th>Phone</th>
+                    <th>Place</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                    <th>Subject</th>
+                    <th>Status</th>
+                    <th>Type</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <!-- Filled by JS -->
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    &copy; 2025 SmartAttend · Realtime Location-based Student Attendance System
+  </footer>
+
+  <script>
+    // =========================
+    // Users & Attendance (localStorage)
+    // =========================
+    const CURRENT_USER_KEY = "smartAttendCurrentUser";
+    const ATTENDANCE_KEY = "smartAttendRecords";
+    const USERS_KEY = "smartAttendUsers";
+
+    // Default seed users
+    const defaultUsers = [
+      {
+        id: "stu001",
+        password: "1234",
+        role: "student",
+        name: "Student One",
+        phone: "9876543210",
+        place: "Sample City",
+        dept: "CSE",
+        year: "III-A"
+      },
+      {
+        id: "admin",
+        password: "admin123",
+        role: "teacher",
+        name: "Class Teacher",
+        phone: "9000000000",
+        place: "College Campus",
+        dept: "CSE",
+        year: "Staff"
+      }
+    ];
+
+    let watchId = null;
+    let latestPosition = null;
+
+    function getUsers() {
+      const data = localStorage.getItem(USERS_KEY);
+      if (!data) {
+        localStorage.setItem(USERS_KEY, JSON.stringify(defaultUsers));
+        return [...defaultUsers];
+      }
+      return JSON.parse(data);
+    }
+
+    function saveUsers(users) {
+      localStorage.setItem(USERS_KEY, JSON.stringify(users));
+    }
+
+    function getCurrentUser() {
+      const data = localStorage.getItem(CURRENT_USER_KEY);
+      return data ? JSON.parse(data) : null;
+    }
+
+    function setCurrentUser(user) {
+      localStorage.setItem(CURRENT_USER_KEY, JSON.stringify(user));
+    }
+
+    function clearCurrentUser() {
+      localStorage.removeItem(CURRENT_USER_KEY);
+    }
+
+    function getAttendanceRecords() {
+      const data = localStorage.getItem(ATTENDANCE_KEY);
+      return data ? JSON.parse(data) : [];
+    }
+
+    function saveAttendanceRecords(records) {
+      localStorage.setItem(ATTENDANCE_KEY, JSON.stringify(records));
+    }
+
+    // =========================
+    // Section + Nav handling
+    // =========================
+    function showSection(sectionName) {
+      const user = getCurrentUser();
+
+      if (sectionName === "attendance" && !user) {
+        alert("Please login first to access the Attendance Dashboard.");
+        setActiveNav("login");
+        setActivePage("loginSection");
+        return;
+      }
+
+      if (sectionName === "home") {
+        setActiveNav("home");
+        setActivePage("homeSection");
+      } else if (sectionName === "login") {
+        setActiveNav("login");
+        setActivePage("loginSection");
+      } else if (sectionName === "register") {
+        setActiveNav("register");
+        setActivePage("registerSection");
+      } else if (sectionName === "attendance") {
+        setActiveNav("attendance");
+        setActivePage("attendanceSection");
+        initAttendancePage();
+      }
+    }
+
+    function setActiveNav(name) {
+      const links = document.querySelectorAll("nav a[data-nav]");
+      links.forEach((link) => {
+        if (link.dataset.nav === name) {
+          link.classList.add("active");
+        } else {
+          link.classList.remove("active");
+        }
+      });
+    }
+
+    function setActivePage(sectionId) {
+      const sections = document.querySelectorAll(".section-page");
+      sections.forEach((sec) => {
+        if (sec.id === sectionId) {
+          sec.classList.add("active-page");
+        } else {
+          sec.classList.remove("active-page");
+        }
+      });
+    }
+
+    // =========================
+    // Init DOM
+    // =========================
+    document.addEventListener("DOMContentLoaded", () => {
+      // Ensure default users exist
+      getUsers();
+
+      // Navigation click
+      document
+        .querySelectorAll("nav a[data-nav], [data-nav].btn")
+        .forEach((link) => {
+          link.addEventListener("click", (e) => {
+            e.preventDefault();
+            const target = link.dataset.nav;
+            showSection(target);
+          });
+        });
+
+      // Login form
+      const loginForm = document.getElementById("loginForm");
+      const loginError = document.getElementById("loginError");
+
+      if (loginForm) {
+        loginForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          const role = document.getElementById("loginRole").value;
+          const userId = document.getElementById("loginUserId").value.trim();
+          const password = document.getElementById("loginPassword").value.trim();
+
+          const users = getUsers();
+          const user = users.find(
+            (u) => u.id === userId && u.password === password && u.role === role
+          );
+
+          if (!user) {
+            loginError.textContent =
+              "Invalid credentials. Please check ID, password, and role.";
+            return;
+          }
+
+          loginError.textContent = "";
+          setCurrentUser({ id: user.id, role: user.role, name: user.name });
+          showSection("attendance");
+        });
+      }
+
+      // Register form
+      const registerForm = document.getElementById("registerForm");
+      const registerError = document.getElementById("registerError");
+      const registerMessage = document.getElementById("registerMessage");
+
+      if (registerForm) {
+        registerForm.addEventListener("submit", (e) => {
+          e.preventDefault();
+          registerError.textContent = "";
+          registerMessage.textContent = "";
+
+          const role = document.getElementById("regRole").value;
+          const name = document.getElementById("regName").value.trim();
+          const userId = document.getElementById("regUserId").value.trim();
+          const dept = document.getElementById("regDept").value.trim();
+          const year = document.getElementById("regYear").value.trim();
+          const phone = document.getElementById("regPhone").value.trim();
+          const place = document.getElementById("regPlace").value.trim();
+          const password = document.getElementById("regPassword").value.trim();
+          const confirm = document.getElementById("regConfirm").value.trim();
+
+          if (!name || !userId || !phone || !place || !password || !confirm || !dept || !year) {
+            registerError.textContent = "All fields are required.";
+            return;
+          }
+
+          if (password !== confirm) {
+            registerError.textContent = "Passwords do not match.";
+            return;
+          }
+
+          const users = getUsers();
+          const exists = users.some((u) => u.id === userId);
+          if (exists) {
+            registerError.textContent =
+              "User ID already exists. Please choose another.";
+            return;
+          }
+
+          users.push({ id: userId, password, role, name, phone, place, dept, year });
+          saveUsers(users);
+
+          registerMessage.textContent =
+            "Registration successful! You can now login with your ID and password.";
+          registerForm.reset();
+        });
+      }
+
+      // Logout button
+      const logoutBtn = document.getElementById("logoutBtn");
+      if (logoutBtn) {
+        logoutBtn.addEventListener("click", () => {
+          stopRealtimeLocation();
+          clearCurrentUser();
+          showSection("home");
+        });
+      }
+
+      // Mark attendance button
+      const markBtn = document.getElementById("markAttendanceBtn");
+      const attendanceStatus = document.getElementById("attendanceStatus");
+      if (markBtn && attendanceStatus) {
+        markBtn.addEventListener("click", () => {
+          handleMarkAttendance(attendanceStatus);
+        });
+      }
+
+      // Teacher filter buttons
+      const applyFilterBtn = document.getElementById("applyFilterBtn");
+      const clearFilterBtn = document.getElementById("clearFilterBtn");
+      const exportCsvBtn = document.getElementById("exportCsvBtn");
+      const dailyListBtn = document.getElementById("dailyListBtn");
+
+      if (applyFilterBtn) {
+        applyFilterBtn.addEventListener("click", () => {
+          renderAllAttendanceTable(true);
+        });
+      }
+
+      if (clearFilterBtn) {
+        clearFilterBtn.addEventListener("click", () => {
+          document.getElementById("filterDate").value = "";
+          document.getElementById("filterStudentId").value = "";
+          renderAllAttendanceTable(false);
+          resetDailyStatusTable();
+          renderStudentSummaryForTeacher();
+        });
+      }
+
+      if (exportCsvBtn) {
+        exportCsvBtn.addEventListener("click", exportCsv);
+      }
+
+      if (dailyListBtn) {
+        dailyListBtn.addEventListener("click", renderDailyStatus);
+      }
+
+      // Initial view
+      const user = getCurrentUser();
+      if (user) {
+        showSection("attendance");
+      } else {
+        showSection("home");
+      }
+    });
+
+    // =========================
+    // Attendance Page Logic
+    // =========================
+    function initAttendancePage() {
+      const user = getCurrentUser();
+      const welcomeText = document.getElementById("welcomeText");
+      const studentSection = document.getElementById("studentSection");
+      const teacherSection = document.getElementById("teacherSection");
+      const calendarSection = document.getElementById("calendarSection");
+      const locationSection = document.getElementById("locationSection");
+
+      const regPhoneDisplay = document.getElementById("regPhoneDisplay");
+      const regPlaceDisplay = document.getElementById("regPlaceDisplay");
+
+      const profileCard = document.getElementById("studentProfileCard");
+      const profileAvatar = document.getElementById("profileAvatar");
+      const profileName = document.getElementById("profileName");
+      const profileId = document.getElementById("profileId");
+      const profileDept = document.getElementById("profileDept");
+      const profileYear = document.getElementById("profileYear");
+      const profilePhone = document.getElementById("profilePhone");
+      const profilePlace = document.getElementById("profilePlace");
+
+      if (!user) {
+        if (welcomeText) {
+          welcomeText.textContent = "Please login first.";
+        }
+        studentSection?.classList.add("hidden");
+        teacherSection?.classList.add("hidden");
+        calendarSection?.classList.add("hidden");
+        locationSection?.classList.add("hidden");
+        return;
+      }
+
+      const allUsers = getUsers();
+      const fullUser = allUsers.find((u) => u.id === user.id) || user;
+
+      if (welcomeText) {
+        welcomeText.textContent = `Welcome, ${fullUser.name} (${user.role.toUpperCase()})`;
+      }
+
+      if (user.role === "student") {
+        studentSection?.classList.remove("hidden");
+        teacherSection?.classList.add("hidden");
+        calendarSection?.classList.remove("hidden");
+        locationSection?.classList.remove("hidden");
+
+        if (regPhoneDisplay) regPhoneDisplay.textContent = fullUser.phone || "-";
+        if (regPlaceDisplay) regPlaceDisplay.textContent = fullUser.place || "-";
+
+        if (profileCard) {
+          profileCard.classList.remove("hidden");
+          if (profileName) profileName.textContent = fullUser.name || "-";
+          if (profileId) profileId.textContent = fullUser.id || "-";
+          if (profileDept) profileDept.textContent = fullUser.dept || "-";
+          if (profileYear) profileYear.textContent = fullUser.year || "-";
+          if (profilePhone) profilePhone.textContent = fullUser.phone || "-";
+          if (profilePlace) profilePlace.textContent = fullUser.place || "-";
+          if (profileAvatar) {
+            const initials = (fullUser.name || "?")
+              .split(" ")
+              .map((p) => p[0])
+              .join("")
+              .toUpperCase()
+              .slice(0, 2);
+            profileAvatar.textContent = initials || "S";
+          }
+        }
+
+        renderStudentAttendanceTable(user);
+        renderCalendar(user);
+        startRealtimeLocation();
+      } else {
+        teacherSection?.classList.remove("hidden");
+        studentSection?.classList.add("hidden");
+        calendarSection?.classList.add("hidden");
+        locationSection?.classList.add("hidden");
+
+        stopRealtimeLocation();
+        renderAllAttendanceTable(false);
+        resetDailyStatusTable();
+        renderStudentSummaryForTeacher();
+      }
+
+      updateDashboardStats(user);
+    }
+
+    // =========================
+    // Realtime Location (watchPosition)
+    // =========================
+    function startRealtimeLocation() {
+      const locStatus = document.getElementById("locationStatus");
+      const latElem = document.getElementById("locLat");
+      const lngElem = document.getElementById("locLng");
+      const accElem = document.getElementById("locAcc");
+      const mapLink = document.getElementById("mapLink");
+
+      if (!navigator.geolocation) {
+        if (locStatus) {
+          locStatus.textContent = "Geolocation is not supported by your browser.";
+        }
+        return;
+      }
+
+      if (locStatus) {
+        locStatus.textContent = "Tracking your location in realtime...";
+      }
+
+      if (watchId !== null) {
+        navigator.geolocation.clearWatch(watchId);
+        watchId = null;
+      }
+
+      watchId = navigator.geolocation.watchPosition(
+        (position) => {
+          latestPosition = position;
+          const { latitude, longitude, accuracy } = position.coords;
+          if (latElem) latElem.textContent = latitude.toFixed(6);
+          if (lngElem) lngElem.textContent = longitude.toFixed(6);
+          if (accElem) accElem.textContent = accuracy.toFixed(1) + " m";
+          if (locStatus) {
+            locStatus.textContent = "Location updated.";
+          }
+          if (mapLink) {
+            mapLink.href = `https://www.google.com/maps?q=${latitude},${longitude}`;
+          }
+        },
+        (error) => {
+          console.error(error);
+          if (locStatus) {
+            locStatus.textContent =
+              "Unable to track location. Please allow permission and keep GPS on.";
+          }
+        },
+        {
+          enableHighAccuracy: true,
+          maximumAge: 5000,
+          timeout: 10000
+        }
+      );
+    }
+
+    function stopRealtimeLocation() {
+      if (watchId !== null && navigator.geolocation) {
+        navigator.geolocation.clearWatch(watchId);
+      }
+      watchId = null;
+      latestPosition = null;
+    }
+
+    // =========================
+    // Location-based Attendance
+    // =========================
+    function handleMarkAttendance(statusElement) {
+      const user = getCurrentUser();
+      if (!user || user.role !== "student") {
+        statusElement.textContent =
+          "Only logged-in students can mark attendance.";
+        return;
+      }
+
+      if (!navigator.geolocation) {
+        statusElement.textContent =
+          "Geolocation is not supported by your browser.";
+        return;
+      }
+
+      if (latestPosition) {
+        processAttendanceWithPosition(latestPosition, user, statusElement);
+        return;
+      }
+
+      statusElement.textContent =
+        "Getting your current location... Please allow permission.";
+
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          latestPosition = position;
+          processAttendanceWithPosition(position, user, statusElement);
+        },
+        (error) => {
+          console.error(error);
+          statusElement.textContent =
+            "Unable to get location. Please allow permission and try again.";
+        }
+      );
+    }
+
+    function processAttendanceWithPosition(position, user, statusElement) {
+      const { latitude, longitude } = position.coords;
+
+      // 📌 KSR IET campus location (you can adjust if needed)
+      const campusLat = 11.3584;
+      const campusLng = 77.8319;
+      const maxAllowedDistanceKm = 0.7; // 700m radius
+
+      const distanceKm = calculateDistanceKm(
+        latitude,
+        longitude,
+        campusLat,
+        campusLng
+      );
+
+      if (distanceKm > maxAllowedDistanceKm) {
+        statusElement.textContent =
+          "❌ You are outside campus. Attendance cannot be marked.";
+        return;
+      }
+
+      const subjectSelect = document.getElementById("subjectSelect");
+      const subject = subjectSelect ? subjectSelect.value : "General";
+
+      const now = new Date();
+      const dateStr = now.toLocaleDateString();
+      const timeStr = now.toLocaleTimeString();
+
+      // On-time / Late calculation (before 09:15)
+      const hour = now.getHours();
+      const minute = now.getMinutes();
+      const type =
+        hour < 9 || (hour === 9 && minute <= 15) ? "On Time" : "Late";
+
+      // Prevent duplicate mark for same date + subject
+      const records = getAttendanceRecords();
+      const alreadyMarked = records.some(
+        (r) =>
+          r.userId === user.id && r.date === dateStr && r.subject === subject
+      );
+
+      if (alreadyMarked) {
+        statusElement.textContent =
+          "⚠️ Attendance for this subject is already marked today.";
+        return;
+      }
+
+      const record = {
+        userId: user.id,
+        date: dateStr,
+        time: timeStr,
+        status: "Present",
+        subject,
+        type
+      };
+
+      records.push(record);
+      saveAttendanceRecords(records);
+
+      statusElement.textContent =
+        "✅ Attendance marked successfully (Location & subject verified).";
+
+      renderStudentAttendanceTable(user);
+      updateDashboardStats(user);
+      renderCalendar(user);
+    }
+
+    function calculateDistanceKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(lat1)) *
+          Math.cos(toRad(lat2)) *
+          Math.sin(dLon / 2) *
+          Math.sin(dLon / 2);
+
+      const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+      return R * c;
+    }
+
+    function toRad(deg) {
+      return (deg * Math.PI) / 180;
+    }
+
+    // =========================
+    // Tables
+    // =========================
+    function renderStudentAttendanceTable(user) {
+      const tableBody = document.querySelector(
+        "#studentAttendanceTable tbody"
+      );
+      if (!tableBody) return;
+
+      const records = getAttendanceRecords().filter(
+        (r) => r.userId === user.id
+      );
+      tableBody.innerHTML = "";
+
+      if (records.length === 0) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.colSpan = 5;
+        cell.textContent = "No attendance records yet.";
+        row.appendChild(cell);
+        tableBody.appendChild(row);
+        return;
+      }
+
+      records.forEach((rec) => {
+        const tr = document.createElement("tr");
+        const statusBadge = `<span class="badge badge-present">${rec.status}</span>`;
+        const typeBadge =
+          rec.type === "On Time"
+            ? `<span class="badge badge-on-time">${rec.type}</span>`
+            : `<span class="badge badge-late">${rec.type}</span>`;
+
+        tr.innerHTML = `
+          <td>${rec.date}</td>
+          <td>${rec.time}</td>
+          <td>${rec.subject || "-"}</td>
+          <td>${statusBadge}</td>
+          <td>${typeBadge}</td>
+        `;
+        tableBody.appendChild(tr);
+      });
+    }
+
+    function renderAllAttendanceTable(applyFilter) {
+      const tableBody = document.querySelector("#allAttendanceTable tbody");
+      if (!tableBody) return;
+
+      let records = getAttendanceRecords();
+      const users = getUsers();
+
+      if (applyFilter) {
+        const filterDate = document.getElementById("filterDate").value;
+        const filterStudentId = document
+          .getElementById("filterStudentId")
+          .value.trim()
+          .toLowerCase();
+
+        if (filterDate) {
+          const d = new Date(filterDate);
+          const dateStr = d.toLocaleDateString();
+          records = records.filter((r) => r.date === dateStr);
+        }
+
+        if (filterStudentId) {
+          records = records.filter((r) =>
+            r.userId.toLowerCase().includes(filterStudentId)
+          );
+        }
+      }
+
+      tableBody.innerHTML = "";
+
+      if (records.length === 0) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.colSpan = 9;
+        cell.textContent = "No attendance records found.";
+        row.appendChild(cell);
+        tableBody.appendChild(row);
+        return;
+      }
+
+      records.forEach((rec) => {
+        const user = users.find((u) => u.id === rec.userId) || {};
+        const statusBadge = `<span class="badge badge-present">${rec.status}</span>`;
+        const typeBadge =
+          rec.type === "On Time"
+            ? `<span class="badge badge-on-time">${rec.type}</span>`
+            : `<span class="badge badge-late">${rec.type}</span>`;
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${rec.userId}</td>
+          <td>${user.name || "-"}</td>
+          <td>${user.phone || "-"}</td>
+          <td>${user.place || "-"}</td>
+          <td>${rec.date}</td>
+          <td>${rec.time}</td>
+          <td>${rec.subject || "-"}</td>
+          <td>${statusBadge}</td>
+          <td>${typeBadge}</td>
+        `;
+        tableBody.appendChild(tr);
+      });
+    }
+
+    // =========================
+    // Daily Present / Absent Summary (Teacher)
+    // =========================
+    function resetDailyStatusTable() {
+      const tbody = document.querySelector("#dailyStatusTable tbody");
+      if (!tbody) return;
+      tbody.innerHTML = `
+        <tr>
+          <td colspan="5">Select a date and click "Daily List".</td>
+        </tr>
+      `;
+    }
+
+    function renderDailyStatus() {
+      const tbody = document.querySelector("#dailyStatusTable tbody");
+      if (!tbody) return;
+
+      const filterDate = document.getElementById("filterDate").value;
+      if (!filterDate) {
+        alert("Please select a date to generate Present/Absent list.");
+        return;
+      }
+
+      const d = new Date(filterDate);
+      const dateStr = d.toLocaleDateString();
+
+      const users = getUsers().filter((u) => u.role === "student");
+      const records = getAttendanceRecords().filter((r) => r.date === dateStr);
+
+      tbody.innerHTML = "";
+
+      if (users.length === 0) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.colSpan = 5;
+        cell.textContent = "No students registered.";
+        row.appendChild(cell);
+        tbody.appendChild(row);
+        return;
+      }
+
+      users.forEach((stu) => {
+        const hasRecord = records.some((r) => r.userId === stu.id);
+        const badge = hasRecord
+          ? '<span class="badge badge-present">Present</span>'
+          : '<span class="badge badge-absent">Absent</span>';
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${stu.id}</td>
+          <td>${stu.name || "-"}</td>
+          <td>${stu.phone || "-"}</td>
+          <td>${stu.place || "-"}</td>
+          <td>${badge}</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // =========================
+    // Student Summary for Teacher
+    // =========================
+    function renderStudentSummaryForTeacher() {
+      const tbody = document.querySelector("#summaryTable tbody");
+      if (!tbody) return;
+
+      const users = getUsers().filter((u) => u.role === "student");
+      const allRecords = getAttendanceRecords();
+      const allDatesSet = new Set(allRecords.map((r) => r.date));
+      const totalClassDays = allDatesSet.size;
+
+      tbody.innerHTML = "";
+
+      if (users.length === 0) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.colSpan = 6;
+        cell.textContent = "No students registered.";
+        row.appendChild(cell);
+        tbody.appendChild(row);
+        return;
+      }
+
+      users.forEach((stu) => {
+        const recordsForStu = allRecords.filter((r) => r.userId === stu.id);
+        const presentDays = new Set(recordsForStu.map((r) => r.date)).size;
+        let percent = 0;
+        if (totalClassDays > 0) {
+          percent = Math.round((presentDays / totalClassDays) * 100);
+        }
+
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td>${stu.id}</td>
+          <td>${stu.name || "-"}</td>
+          <td>${stu.dept || "-"}</td>
+          <td>${stu.year || "-"}</td>
+          <td>${presentDays}</td>
+          <td>${percent}%</td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // =========================
+    // Export CSV (Teacher)
+    // =========================
+    function exportCsv() {
+      const records = getAttendanceRecords();
+      const users = getUsers();
+
+      if (records.length === 0) {
+        alert("No records to export.");
+        return;
+      }
+
+      const header = [
+        "Student ID",
+        "Name",
+        "Dept",
+        "Year",
+        "Phone",
+        "Place",
+        "Date",
+        "Time",
+        "Subject",
+        "Status",
+        "Type"
+      ];
+      const rows = [header];
+
+      records.forEach((rec) => {
+        const user = users.find((u) => u.id === rec.userId) || {};
+        rows.push([
+          rec.userId,
+          user.name || "",
+          user.dept || "",
+          user.year || "",
+          user.phone || "",
+          user.place || "",
+          rec.date,
+          rec.time,
+          rec.subject || "",
+          rec.status,
+          rec.type || ""
+        ]);
+      });
+
+      const csvContent = rows
+        .map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(","))
+        .join("\n");
+
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "attendance_records.csv";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    }
+
+    // =========================
+    // Attendance %
+    // =========================
+    function computeAttendancePercentage(userId) {
+      const all = getAttendanceRecords();
+      if (all.length === 0) return 0;
+      const allDates = new Set(all.map((r) => r.date));
+      const presentDates = new Set(
+        all.filter((r) => r.userId === userId).map((r) => r.date)
+      );
+      if (allDates.size === 0) return 0;
+      return Math.round((presentDates.size / allDates.size) * 100);
+    }
+
+    // =========================
+    // Dashboard Stats
+    // =========================
+    function updateDashboardStats(user) {
+      const totalElem = document.getElementById("statTotalPresent");
+      const lastElem = document.getElementById("statLastMarked");
+      const roleElem = document.getElementById("statRole");
+      const percentElem = document.getElementById("statPercent");
+
+      const allRecords = getAttendanceRecords();
+      const recordsForUser =
+        user.role === "student"
+          ? allRecords.filter((r) => r.userId === user.id)
+          : allRecords;
+
+      const uniqueDays = new Set(recordsForUser.map((r) => r.date));
+      const totalDays = uniqueDays.size;
+
+      let last = "–";
+      if (recordsForUser.length > 0) {
+        const lastRec = recordsForUser[recordsForUser.length - 1];
+        last = `${lastRec.date} ${lastRec.time}`;
+      }
+
+      let percent = 0;
+      if (user.role === "student") {
+        percent = computeAttendancePercentage(user.id);
+      } else {
+        if (allRecords.length > 0) {
+          const allDates = new Set(allRecords.map((r) => r.date));
+          percent = allDates.size > 0 ? 100 : 0;
+        }
+      }
+
+      if (totalElem) totalElem.textContent = totalDays;
+      if (lastElem) lastElem.textContent = last;
+      if (percentElem) percentElem.textContent = percent + "%";
+      if (roleElem)
+        roleElem.textContent = user.role === "student" ? "Student" : "Teacher";
+    }
+
+    // =========================
+    // Mini Calendar
+    // =========================
+    function renderCalendar(user) {
+      const grid = document.getElementById("calendarGrid");
+      const label = document.getElementById("calendarMonthLabel");
+      if (!grid || !label) return;
+
+      const today = new Date();
+      const year = today.getFullYear();
+      const month = today.getMonth();
+
+      const firstDay = new Date(year, month, 1);
+      const lastDay = new Date(year, month + 1, 0);
+      const startWeekDay = firstDay.getDay();
+      const daysInMonth = lastDay.getDate();
+
+      const monthName = today.toLocaleString("default", { month: "long" });
+      label.textContent = `${monthName} ${year}`;
+
+      const records = getAttendanceRecords().filter(
+        (r) => r.userId === user.id
+      );
+      const presentDays = new Set();
+
+      records.forEach((r) => {
+        const parts = r.date.split("/");
+        if (parts.length === 3) {
+          const d = parseInt(parts[0], 10);
+          const m = parseInt(parts[1], 10) - 1;
+          const y = parseInt(parts[2], 10);
+          if (!isNaN(d) && y === year && m === month) {
+            presentDays.add(d);
+          }
+        }
+      });
+
+      grid.innerHTML = "";
+
+      const weekDays = ["S", "M", "T", "W", "T", "F", "S"];
+      weekDays.forEach((d) => {
+        const cell = document.createElement("div");
+        cell.className = "calendar-cell header";
+        cell.textContent = d;
+        grid.appendChild(cell);
+      });
+
+      for (let i = 0; i < startWeekDay; i++) {
+        const cell = document.createElement("div");
+        cell.className = "calendar-cell";
+        cell.textContent = "";
+        grid.appendChild(cell);
+      }
+
+      for (let day = 1; day <= daysInMonth; day++) {
+        const cell = document.createElement("div");
+        cell.className = "calendar-cell";
+        cell.textContent = day;
+
+        if (presentDays.has(day)) {
+          cell.classList.add("present");
+        }
+
+        if (
+          day === today.getDate() &&
+          month === today.getMonth() &&
+          year === today.getFullYear()
+        ) {
+          cell.classList.add("today");
+        }
+
+        grid.appendChild(cell);
+      }
+    }
+  </script>
+</body>
+</html>
